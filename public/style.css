@@ -423,3 +423,6 @@ section.cin-head{padding-top:clamp(40px,7vw,90px);padding-bottom:clamp(40px,6vw,
 .cin-head-img{opacity:.65}
 .cin-head.has-img::after{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.8))}
 .hero h1,.hero p,.sp-hero-in,.cin-head-in{text-shadow:0 1px 14px rgba(0,0,0,.55)}
+/* Σινεμά: the programme text at half width on desktop (12/2026, Παύλος) */
+.cin-lead{max-width:50%}
+@media(max-width:900px){.cin-lead{max-width:none}}

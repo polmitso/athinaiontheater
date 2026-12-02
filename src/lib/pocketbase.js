@@ -243,6 +243,7 @@ export const richHtml = (v) => {
   const x = String(v || '').trim();
   if (!x) return '';
   if (/<[a-z][\s\S]*>/i.test(x)) return x;
+  if (/&(nbsp|amp|lt|gt|quot);/.test(x)) return '<p>' + x + '</p>'; // editor text without a paragraph
   return x.split(/\n\s*\n/).map((p) => '<p>' + escHtml(p).replace(/\n/g, '<br>') + '</p>').join('');
 };
 export const monthLabel = (d) => {

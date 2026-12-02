@@ -1,13 +1,14 @@
 ---
 // Σινεμά (Greek only): the month's themed programme (Work → Σινεμά) with its films, the next one, and past ones.
 // ?a=<id> shows a past/next programme in full.
-import { cinema, monthLabel, filmLine, formatDate, ticketUrl, youtubeEmbed } from '../lib/pocketbase.js';
+import { cinema, monthLabel, filmLine, screenings, ticketUrl, youtubeEmbed } from '../lib/pocketbase.js';
 const { current, next, past, all } = await cinema();
 const pick = Astro.url.searchParams.get('a');
 const shown = (pick && all.find((s) => s.id === pick)) || current || next;
 const isPast = shown && past.includes(shown);
 const label = (s) => monthLabel(s.starts) + (s.ends && s.ends.slice(0, 7) !== s.starts.slice(0, 7) ? ' – ' + monthLabel(s.ends) : '');
-const whenLines = (f) => f.presentations.flatMap((x) => (x.hours ? x.hours.split(/\r?\n/) : [[x.start && formatDate(x.start), x.end && x.end !== x.start && '– ' + formatDate(x.end)].filter(Boolean).join(' ')])).map((x) => x.trim()).filter(Boolean);
+// Screenings «Πέμπτη 3 Δεκεμβρίου 20:30»; past ones of the current programme are dimmed.
+const whenLines = (f) => screenings(f);
 const others = [next, ...past].filter((s) => s && s !== shown);
 ---
 <main class="cin">
@@ -40,7 +41,7 @@ const others = [next, ...past].filter((s) => s && s !== shown);
                 <h3><a href={'/sinema/' + f.slug}>{f.title}</a></h3>
                 {f.original_title && f.original_title !== f.title && <p class="cin-orig">{f.original_title}</p>}
                 {filmLine(f) && <p class="cin-line">{filmLine(f)}</p>}
-                {when.length > 0 && <p class="cin-when">{when.map((w, i) => <>{i > 0 && <br />}{w}</>)}</p>}
+                {when.length > 0 && <ul class="cin-when">{when.map((w) => <li class:list={{ past: w.past && !isPast }}>{w.label}</li>)}</ul>}
                 <div class="cin-btns">
                   {tr && <a class="cin-btn" href={'/sinema/' + f.slug + '#trailer'}>▶ Trailer</a>}
                   {tk && <a class="cin-btn cin-tk" href={tk} target="_blank" rel="noopener">Εισιτήρια ↗</a>}

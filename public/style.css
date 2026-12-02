@@ -398,3 +398,8 @@ section.cin-head{padding-top:clamp(40px,7vw,90px);padding-bottom:clamp(40px,6vw,
 .cin-archive a span:last-child{text-align:left}
 }
 .sp-hours{white-space:pre-line}
+.cin-when{list-style:none;padding:0 0 0 10px}
+.cin-when li.past,.sp-screenings li.past{opacity:.45;text-decoration:line-through}
+.sp-screenings{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.sp-screenings li{display:flex;justify-content:space-between;gap:10px;font-size:16px}
+.sp-screenings li span{color:var(--muted);font-size:13px}

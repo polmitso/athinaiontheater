@@ -97,7 +97,7 @@ function presentationsOf(runs, spaces) {
   });
   const seen = new Map();
   for (const it of items) {
-    const key = it.space + '|' + it.start + '|' + it.end;
+    const key = it.space + '|' + it.start + '|' + it.end + '|' + it.hours;
     if (!seen.has(key)) seen.set(key, it);
     else if (!seen.get(key).ticketingUrl && it.ticketingUrl) seen.set(key, it);
   }
@@ -241,6 +241,23 @@ export const monthLabel = (d) => {
   const m = ['ΙΑΝΟΥΑΡΙΟΣ', 'ΦΕΒΡΟΥΑΡΙΟΣ', 'ΜΑΡΤΙΟΣ', 'ΑΠΡΙΛΙΟΣ', 'ΜΑΪΟΣ', 'ΙΟΥΝΙΟΣ', 'ΙΟΥΛΙΟΣ', 'ΑΥΓΟΥΣΤΟΣ', 'ΣΕΠΤΕΜΒΡΙΟΣ', 'ΟΚΤΩΒΡΙΟΣ', 'ΝΟΕΜΒΡΙΟΣ', 'ΔΕΚΕΜΒΡΙΟΣ'];
   return m[Number(d.slice(5, 7)) - 1] + ' ' + d.slice(0, 4);
 };
+// Film screenings (one run per screening: start_date = the day, hours = «20:30») → [{ date, label: «Πέμπτη 3 Δεκεμβρίου 20:30», past }].
+// Older entries with free-text hours over a date range are shown as written.
+const DAYS = ['Κυριακή', 'Δευτέρα', 'Τρίτη', 'Τετάρτη', 'Πέμπτη', 'Παρασκευή', 'Σάββατο'];
+const MONTHS_GEN = ['Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίου', 'Απριλίου', 'Μαΐου', 'Ιουνίου', 'Ιουλίου', 'Αυγούστου', 'Σεπτεμβρίου', 'Οκτωβρίου', 'Νοεμβρίου', 'Δεκεμβρίου'];
+export function screenings(f) {
+  const t = todayAthens();
+  return f.presentations.flatMap((x) => {
+    const single = x.start && (!x.end || x.end === x.start) && /^\d{1,2}[:.]\d{2}$/.test(x.hours);
+    if (single) {
+      const [y, m, d] = x.start.split('-').map(Number);
+      const wd = DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+      return [{ date: x.start + ' ' + x.hours.replace('.', ':').padStart(5, '0'), label: `${wd} ${d} ${MONTHS_GEN[m - 1]} ${x.hours.replace('.', ':')}`, past: x.start < t, space: x.space }];
+    }
+    const text = x.hours ? x.hours.split(/\r?\n/) : [[x.start && formatDate(x.start), x.end && x.end !== x.start && '– ' + formatDate(x.end)].filter(Boolean).join(' ')];
+    return text.map((l) => l.trim()).filter(Boolean).map((label) => ({ date: x.start || '', label, past: x.end ? x.end < t : false, space: x.space }));
+  }).sort((a, b) => a.date.localeCompare(b.date));
+}
 export const filmLine = (f) => [f.director, f.year, f.duration].filter(Boolean).join(' · ');
 
 // Homepage hero slides, chosen in Work (collection hero_slides, site="athinaion").

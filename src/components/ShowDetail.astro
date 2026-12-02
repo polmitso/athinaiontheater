@@ -3,7 +3,7 @@
 // beside a sticky info box (when, duration, ages, prices, tickets, where). Optional fields from Work are shown only
 // when filled in: credits, cast, duration, ages, prices (one entry per line).
 import Gallery from './Gallery.astro';
-import { formatDate, youtubeEmbed, ticketUrl, lines, credits } from '../lib/pocketbase.js';
+import { formatDate, youtubeEmbed, ticketUrl, lines, credits, screenings } from '../lib/pocketbase.js';
 const { p, lang = 'el' } = Astro.props;
 const en = lang === 'en';
 const L = en
@@ -79,7 +79,13 @@ const mapQ = encodeURIComponent([v.name, v.address, 'Αθήνα'].filter(Boolean
     <aside class="sp-side">
       {p.poster && <img class="sp-poster" src={p.poster + '?thumb=800x0'} alt={p.title} />}
       <div class="sp-info">
-        {p.presentations.length > 0 && (
+        {film && !en && p.presentations.length > 0 && (
+          <div class="sp-row">
+            <h3>Προβολές</h3>
+            <ul class="sp-screenings">{screenings(p).map((x) => <li class:list={{ past: x.past }}>{x.label}{x.space && <span>{x.space}</span>}</li>)}</ul>
+          </div>
+        )}
+        {!(film && !en) && p.presentations.length > 0 && (
           <div class="sp-row">
             <h3>{L.when}</h3>
             {p.presentations.map((x) => (

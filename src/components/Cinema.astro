@@ -1,0 +1,72 @@
+---
+// Σινεμά (Greek only): the month's themed programme (Work → Σινεμά) with its films, the next one, and past ones.
+// ?a=<id> shows a past/next programme in full.
+import { cinema, monthLabel, filmLine, formatDate, ticketUrl, youtubeEmbed } from '../lib/pocketbase.js';
+const { current, next, past, all } = await cinema();
+const pick = Astro.url.searchParams.get('a');
+const shown = (pick && all.find((s) => s.id === pick)) || current || next;
+const isPast = shown && past.includes(shown);
+const label = (s) => monthLabel(s.starts) + (s.ends && s.ends.slice(0, 7) !== s.starts.slice(0, 7) ? ' – ' + monthLabel(s.ends) : '');
+const whenLines = (f) => f.presentations.flatMap((x) => (x.hours ? x.hours.split(/\r?\n/) : [[x.start && formatDate(x.start), x.end && x.end !== x.start && '– ' + formatDate(x.end)].filter(Boolean).join(' ')])).map((x) => x.trim()).filter(Boolean);
+const others = [next, ...past].filter((s) => s && s !== shown);
+---
+<main class="cin">
+  {!shown && (
+    <section class="shell cin-head"><p class="cin-eye">ΣΙΝΕΜΑ</p><h1>Σύντομα το νέο μας κινηματογραφικό πρόγραμμα</h1><p class="cin-lead">Κάθε μήνα κι ένα αφιέρωμα στη μεγάλη οθόνη του Αθήναιον.</p></section>
+  )}
+  {shown && (
+    <>
+      <header class:list={['cin-head', { 'has-img': shown.image }]}>
+        {shown.image && <img class="cin-head-img" src={shown.image + '?thumb=1920x0'} alt="" />}
+        <div class="shell cin-head-in">
+          <p class="cin-eye">ΣΙΝΕΜΑ · {label(shown)}{shown !== current && (isPast ? ' · ΟΛΟΚΛΗΡΩΘΗΚΕ' : ' · ΕΡΧΕΤΑΙ')}</p>
+          <h1>{shown.title}</h1>
+          {shown.text && <p class="cin-lead">{shown.text}</p>}
+          {shown.films.length > 0 && <p class="cin-meta">{shown.films.length} {shown.films.length === 1 ? 'ταινία' : 'ταινίες'}</p>}
+        </div>
+      </header>
+      <section class="shell">
+        {shown.films.length === 0 && <p class="cin-empty">Οι ταινίες του αφιερώματος ανακοινώνονται σύντομα.</p>}
+        <div class="cin-grid">
+          {shown.films.map((f) => {
+            const tk = !isPast && ticketUrl(f);
+            const tr = youtubeEmbed(f.trailer_url);
+            const when = whenLines(f);
+            return (
+              <article class="cin-film">
+                <a class="cin-poster" href={'/sinema/' + f.slug} aria-label={f.title}>
+                  {f.poster ? <img src={f.poster + '?thumb=600x0'} alt={f.title} loading="lazy" /> : <span>{f.title}</span>}
+                </a>
+                <h3><a href={'/sinema/' + f.slug}>{f.title}</a></h3>
+                {f.original_title && f.original_title !== f.title && <p class="cin-orig">{f.original_title}</p>}
+                {filmLine(f) && <p class="cin-line">{filmLine(f)}</p>}
+                {when.length > 0 && <p class="cin-when">{when.map((w, i) => <>{i > 0 && <br />}{w}</>)}</p>}
+                <div class="cin-btns">
+                  {tr && <a class="cin-btn" href={'/sinema/' + f.slug + '#trailer'}>▶ Trailer</a>}
+                  {tk && <a class="cin-btn cin-tk" href={tk} target="_blank" rel="noopener">Εισιτήρια ↗</a>}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </>
+  )}
+  {others.length > 0 && (
+    <section class="shell cin-more">
+      {next && next !== shown && (
+        <a class="cin-next" href={'/sinema?a=' + next.id}>
+          <div><p class="cin-eye">ΕΡΧΕΤΑΙ · {label(next)}</p><h2>{next.title}</h2></div>
+          {next.films.length > 0 && <div class="cin-mini">{next.films.slice(0, 4).map((f) => f.poster ? <img src={f.poster + '?thumb=120x0'} alt="" /> : <i></i>)}</div>}
+        </a>
+      )}
+      {past.filter((s) => s !== shown).length > 0 && (
+        <div class="cin-archive">
+          <h5>ΠΡΟΗΓΟΥΜΕΝΑ ΑΦΙΕΡΩΜΑΤΑ</h5>
+          {past.filter((s) => s !== shown).map((s) => <a href={'/sinema?a=' + s.id}><span>{s.title}</span><span>{label(s)}{s.films.length > 0 && ` · ${s.films.length} ${s.films.length === 1 ? 'ταινία' : 'ταινίες'}`}</span></a>)}
+        </div>
+      )}
+      {shown !== current && current && <p><a class="lineLink" href="/sinema">← Το αφιέρωμα του μήνα</a></p>}
+    </section>
+  )}
+</main>

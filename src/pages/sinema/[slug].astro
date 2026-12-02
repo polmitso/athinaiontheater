@@ -1,0 +1,9 @@
+---
+import Site from '../../layouts/Site.astro';
+import ShowDetail from '../../components/ShowDetail.astro';
+import {shows} from '../../lib/pocketbase.js';
+const slug=Astro.params.slug;
+const p=(await shows('el',{films:'only'})).find(x=>x.slug===slug);
+if(!p)return Astro.redirect('/sinema',302);
+---
+<Site lang="el" title={p.title}><ShowDetail p={p} lang="el" /></Site>

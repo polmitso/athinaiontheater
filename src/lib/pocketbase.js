@@ -148,7 +148,8 @@ function startedNow(p, runs) {
   return starts.length > 0 && starts[0] <= today;
 }
 
-export async function shows(lang = 'el') {
+// films: 'exclude' (default — «Παραστάσεις», home, schools), 'only' (Σινεμά), 'all' (detail pages).
+export async function shows(lang = 'el', { films = 'exclude' } = {}) {
   const [venues, productions, runs, spaces] = await Promise.all([
     list('venues', { filter: 'editorial_status="published"' }),
     list('productions', { filter: 'editorial_status="published"', expand: 'poster,hero_image,gallery' }),
@@ -164,7 +165,9 @@ export async function shows(lang = 'el') {
   // Shown here if chosen in Work (show_on includes athinaion), or — when nothing is chosen — if it has a «Πού & πότε» at Athinaion.
   const withRun = new Set(venueRuns.map((r) => r.production));
   const explicit = (p) => Array.isArray(p.show_on) && p.show_on.length > 0;
-  const ids = new Set(productions.filter((p) => (explicit(p) ? p.show_on.includes('athinaion') : withRun.has(p.id))).map((p) => p.id));
+  const isFilm = (p) => p.type === 'film';
+  const wanted = (p) => (films === 'all' ? true : films === 'only' ? isFilm(p) : !isFilm(p));
+  const ids = new Set(productions.filter((p) => wanted(p) && (explicit(p) ? p.show_on.includes('athinaion') : withRun.has(p.id))).map((p) => p.id));
 
   const result = await Promise.all(
     productions
@@ -203,6 +206,42 @@ export async function shows(lang = 'el') {
     (rank[a.displayStatus] ?? 0) - (rank[b.displayStatus] ?? 0) ||
     (a.displayStatus === 'past' ? startOf(b).localeCompare(startOf(a)) : startOf(a).localeCompare(startOf(b))));
 }
+
+// Σινεμά: themed months (collection film_series, Work → Σινεμά) with their films (productions type «film», field series).
+// current = today between starts and ends; next = nearest future; past = ended (latest first). Cached 1 minute.
+let seriesCache = null;
+async function filmSeries() {
+  if (seriesCache && seriesCache.expires > Date.now()) return seriesCache.rows;
+  let rows = [];
+  const qs = new URLSearchParams({ filter: 'published=true', sort: 'starts', expand: 'image', perPage: '200' });
+  try {
+    const res = await fetch(SERVER_BASE + '/api/collections/film_series/records?' + qs, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (res.status === 404) console.warn('[pocketbase] film_series collection not created yet');
+    else if (!res.ok) recordError(`film_series: HTTP ${res.status}`);
+    else rows = (await res.json()).items || [];
+  } catch (e) { recordError(`film_series: network error — ${e?.message || e}`); }
+  seriesCache = { rows, expires: Date.now() + 60 * 1000 };
+  return rows;
+}
+export async function hasCinema() { return (await filmSeries()).length > 0; }
+export async function cinema() {
+  const [series, films] = await Promise.all([filmSeries(), shows('el', { films: 'only' })]);
+  const t = todayAthens();
+  const all = series.map((s) => {
+    const list = films.filter((f) => f.series === s.id).sort((a, b) => (a.presentations[0]?.start || '').localeCompare(b.presentations[0]?.start || '') || (Number(b.priority) || 0) - (Number(a.priority) || 0));
+    return { id: s.id, title: s.title || '', text: s.text || '', starts: day(s.starts), ends: day(s.ends), image: mediaUrl(s.expand?.image), films: list };
+  });
+  const current = all.find((s) => s.starts && s.starts <= t && (!s.ends || s.ends >= t)) || null;
+  const next = all.filter((s) => s !== current && s.starts > t).sort((a, b) => a.starts.localeCompare(b.starts))[0] || null;
+  const past = all.filter((s) => s.ends && s.ends < t).sort((a, b) => b.starts.localeCompare(a.starts));
+  return { current, next, past, all };
+}
+export const monthLabel = (d) => {
+  if (!d) return '';
+  const m = ['ΙΑΝΟΥΑΡΙΟΣ', 'ΦΕΒΡΟΥΑΡΙΟΣ', 'ΜΑΡΤΙΟΣ', 'ΑΠΡΙΛΙΟΣ', 'ΜΑΪΟΣ', 'ΙΟΥΝΙΟΣ', 'ΙΟΥΛΙΟΣ', 'ΑΥΓΟΥΣΤΟΣ', 'ΣΕΠΤΕΜΒΡΙΟΣ', 'ΟΚΤΩΒΡΙΟΣ', 'ΝΟΕΜΒΡΙΟΣ', 'ΔΕΚΕΜΒΡΙΟΣ'];
+  return m[Number(d.slice(5, 7)) - 1] + ' ' + d.slice(0, 4);
+};
+export const filmLine = (f) => [f.director, f.year, f.duration].filter(Boolean).join(' · ');
 
 // Homepage hero slides, chosen in Work (collection hero_slides, site="athinaion").
 // Fallback when none are set: current productions at Athinaion with a hero image, else the theatre photo.

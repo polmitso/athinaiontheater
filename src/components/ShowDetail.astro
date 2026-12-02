@@ -13,7 +13,11 @@ const L = en
   : { home: 'ΑΡΧΙΚΗ', all: 'ΠΑΡΑΣΤΑΣΕΙΣ', back: '← ΟΛΕΣ ΟΙ ΠΑΡΑΣΤΑΣΕΙΣ', from: 'Από', until: 'έως', tickets: 'ΕΙΣΙΤΗΡΙΑ', trailer: 'Trailer', watch: 'ΔΕΙΤΕ ΤΟ TRAILER',
       about: 'Λίγα λόγια', credits: 'Ταυτότητα παράστασης', cast: 'Παίζουν', photos: 'Υλικό παράστασης', when: 'Πότε', duration: 'Διάρκεια', ages: 'Ηλικίες', prices: 'Εισιτήρια', where: 'Πού', map: 'Χάρτης',
       status: { now: 'ΠΑΙΖΕΙ ΤΩΡΑ', past: 'ΟΛΟΚΛΗΡΩΘΗΚΕ', upcoming: 'ΕΡΧΕΤΑΙ' } };
-const listUrl = en ? '/en/performances' : '/parastaseis';
+// Films (type «film», Σινεμά): own breadcrumb/back link and wording; original title, director, year under the title.
+const film = p.type === 'film';
+if (film && !en) Object.assign(L, { all: 'ΣΙΝΕΜΑ', back: '← ΣΙΝΕΜΑ', about: 'Λίγα λόγια', credits: 'Ταυτότητα ταινίας', cast: 'Πρωταγωνιστούν', photos: 'Φωτογραφίες', status: { now: 'ΠΡΟΒΑΛΛΕΤΑΙ', past: 'ΠΡΟΒΛΗΘΗΚΕ', upcoming: 'ΣΥΝΤΟΜΑ' } });
+const filmLine = film ? [p.original_title && p.original_title !== p.title ? p.original_title : '', p.director, p.year].filter(Boolean).join(' · ') : '';
+const listUrl = film && !en ? '/sinema' : en ? '/en/performances' : '/parastaseis';
 const homeUrl = en ? '/en' : '/';
 const trailer = youtubeEmbed(p.trailer_url);
 const tickets = ticketUrl(p);
@@ -34,6 +38,7 @@ const mapQ = encodeURIComponent([v.name, v.address, 'Αθήνα'].filter(Boolean
       </nav>
       {L.status[p.displayStatus] && <p class={`detailStatus status-${p.displayStatus}`}>{L.status[p.displayStatus]}</p>}
       <h1>{p.title}</h1>
+      {filmLine && <p class="sp-filmline">{filmLine}</p>}
       {p.short_description && <p class="sp-lead">{p.short_description}</p>}
       <div class="heroActions">
         {tickets && <a class="btnPrimary" href={tickets} target="_blank" rel="noopener">{L.tickets} ↗</a>}

@@ -409,3 +409,17 @@ section.cin-head{padding-top:clamp(40px,7vw,90px);padding-bottom:clamp(40px,6vw,
 .cin-lead.richText strong,.cin-lead.richText b{color:#fff;font-weight:600}
 .cin-lead.richText ul{margin:0 0 .8em;padding-left:1.2em}
 .cin-lead.richText a{color:var(--brass);border-bottom:1px solid currentColor}
+/* Σινεμά header (12/2026, Παύλος): smaller type, text across the full width */
+.cin h1{font-size:clamp(28px,3vw,40px);max-width:none;margin:10px 0 12px}
+.cin-lead{max-width:none;font-size:16px;line-height:1.65}
+.cin-lead.richText h2,.cin-lead.richText h3{font-family:'Commissioner',system-ui,sans-serif;font-weight:500;font-size:18px;line-height:1.4;color:#fff;margin:0 0 .6em}
+.cin-lead.richText p{margin:0 0 .7em}
+.cin-head-in{padding-top:clamp(32px,4vw,56px);padding-bottom:clamp(24px,3vw,40px)}
+.cin-head-img{opacity:.22}
+/* Lighter photo overlays everywhere (12/2026, Παύλος: «πολύ μαύρο») — dark only where the text sits */
+.hero:after{background:linear-gradient(0deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.3) 45%,rgba(0,0,0,0) 100%)}
+.stage:after{background:linear-gradient(0deg,rgba(0,0,0,.75),transparent 65%)}
+.sp-hero.has-img:after{background:linear-gradient(0deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.3) 55%,rgba(0,0,0,.05) 100%)}
+.cin-head-img{opacity:.65}
+.cin-head.has-img::after{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.8))}
+.hero h1,.hero p,.sp-hero-in,.cin-head-in{text-shadow:0 1px 14px rgba(0,0,0,.55)}

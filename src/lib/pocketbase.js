@@ -208,12 +208,13 @@ export async function shows(lang = 'el', { films = 'exclude' } = {}) {
 }
 
 // Σινεμά: themed months (collection film_series, Work → Σινεμά) with their films (productions type «film», field series).
-// current = today between starts and ends; next = nearest future; past = ended (latest first). Cached 1 minute.
+// Each programme has a month («2026-12», field month; older records: starts). current = this month; next = nearest
+// future month; past = earlier months (latest first). Cached 1 minute.
 let seriesCache = null;
 async function filmSeries() {
   if (seriesCache && seriesCache.expires > Date.now()) return seriesCache.rows;
   let rows = [];
-  const qs = new URLSearchParams({ filter: 'published=true', sort: 'starts', expand: 'image', perPage: '200' });
+  const qs = new URLSearchParams({ filter: 'published=true', expand: 'image', perPage: '200' });
   try {
     const res = await fetch(SERVER_BASE + '/api/collections/film_series/records?' + qs, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (res.status === 404) console.warn('[pocketbase] film_series collection not created yet');
@@ -226,16 +227,24 @@ async function filmSeries() {
 export async function hasCinema() { return (await filmSeries()).length > 0; }
 export async function cinema() {
   const [series, films] = await Promise.all([filmSeries(), shows('el', { films: 'only' })]);
-  const t = todayAthens();
+  const t = todayAthens().slice(0, 7);
   const all = series.map((s) => {
     const list = films.filter((f) => f.series === s.id).sort((a, b) => (a.presentations[0]?.start || '').localeCompare(b.presentations[0]?.start || '') || (Number(b.priority) || 0) - (Number(a.priority) || 0));
-    return { id: s.id, title: s.title || '', text: s.text || '', starts: day(s.starts), ends: day(s.ends), image: mediaUrl(s.expand?.image), films: list };
-  });
-  const current = all.find((s) => s.starts && s.starts <= t && (!s.ends || s.ends >= t)) || null;
-  const next = all.filter((s) => s !== current && s.starts > t).sort((a, b) => a.starts.localeCompare(b.starts))[0] || null;
-  const past = all.filter((s) => s.ends && s.ends < t).sort((a, b) => b.starts.localeCompare(a.starts));
+    return { id: s.id, title: s.title || '', text: richHtml(s.text), month: s.month || day(s.starts).slice(0, 7), image: mediaUrl(s.expand?.image), films: list };
+  }).filter((s) => s.month);
+  const current = all.find((s) => s.month === t) || null;
+  const next = all.filter((s) => s.month > t).sort((a, b) => a.month.localeCompare(b.month))[0] || null;
+  const past = all.filter((s) => s.month < t).sort((a, b) => b.month.localeCompare(a.month));
   return { current, next, past, all };
 }
+// Text from Work's editor is HTML; older plain text becomes paragraphs.
+const escHtml = (x) => x.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+export const richHtml = (v) => {
+  const x = String(v || '').trim();
+  if (!x) return '';
+  if (/<[a-z][\s\S]*>/i.test(x)) return x;
+  return x.split(/\n\s*\n/).map((p) => '<p>' + escHtml(p).replace(/\n/g, '<br>') + '</p>').join('');
+};
 export const monthLabel = (d) => {
   if (!d) return '';
   const m = ['ΙΑΝΟΥΑΡΙΟΣ', 'ΦΕΒΡΟΥΑΡΙΟΣ', 'ΜΑΡΤΙΟΣ', 'ΑΠΡΙΛΙΟΣ', 'ΜΑΪΟΣ', 'ΙΟΥΝΙΟΣ', 'ΙΟΥΛΙΟΣ', 'ΑΥΓΟΥΣΤΟΣ', 'ΣΕΠΤΕΜΒΡΙΟΣ', 'ΟΚΤΩΒΡΙΟΣ', 'ΝΟΕΜΒΡΙΟΣ', 'ΔΕΚΕΜΒΡΙΟΣ'];

@@ -6,7 +6,7 @@ const { current, next, past, all } = await cinema();
 const pick = Astro.url.searchParams.get('a');
 const shown = (pick && all.find((s) => s.id === pick)) || current || next;
 const isPast = shown && past.includes(shown);
-const label = (s) => monthLabel(s.starts) + (s.ends && s.ends.slice(0, 7) !== s.starts.slice(0, 7) ? ' – ' + monthLabel(s.ends) : '');
+const label = (s) => monthLabel(s.month);
 // Screenings «Πέμπτη 3 Δεκεμβρίου 20:30»; past ones of the current programme are dimmed.
 const whenLines = (f) => screenings(f);
 const others = [next, ...past].filter((s) => s && s !== shown);
@@ -22,7 +22,7 @@ const others = [next, ...past].filter((s) => s && s !== shown);
         <div class="shell cin-head-in">
           <p class="cin-eye">ΣΙΝΕΜΑ · {label(shown)}{shown !== current && (isPast ? ' · ΟΛΟΚΛΗΡΩΘΗΚΕ' : ' · ΕΡΧΕΤΑΙ')}</p>
           <h1>{shown.title}</h1>
-          {shown.text && <p class="cin-lead">{shown.text}</p>}
+          {shown.text && <div class="cin-lead richText" set:html={shown.text} />}
           {shown.films.length > 0 && <p class="cin-meta">{shown.films.length} {shown.films.length === 1 ? 'ταινία' : 'ταινίες'}</p>}
         </div>
       </header>

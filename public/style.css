@@ -403,3 +403,9 @@ section.cin-head{padding-top:clamp(40px,7vw,90px);padding-bottom:clamp(40px,6vw,
 .sp-screenings{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .sp-screenings li{display:flex;justify-content:space-between;gap:10px;font-size:16px}
 .sp-screenings li span{color:var(--muted);font-size:13px}
+.cin-lead.richText{white-space:normal}
+.cin-lead.richText p{margin:0 0 .8em}
+.cin-lead.richText p:last-child{margin-bottom:0}
+.cin-lead.richText strong,.cin-lead.richText b{color:#fff;font-weight:600}
+.cin-lead.richText ul{margin:0 0 .8em;padding-left:1.2em}
+.cin-lead.richText a{color:var(--brass);border-bottom:1px solid currentColor}

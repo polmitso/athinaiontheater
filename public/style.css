@@ -441,3 +441,13 @@ section.cin-head{padding-top:clamp(40px,7vw,90px);padding-bottom:clamp(40px,6vw,
 .cin-when{font-size:15px}
 @media(max-width:900px){.cin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.cin-grid{grid-template-columns:1fr}.cin-months{gap:2px 20px}}
+/* Corner ribbons on every poster (12/2026, Παύλος): green = now, blue = coming, red = past. Driven by data-status on the card. */
+.show .poster,.cin-film .cin-poster{position:relative;overflow:hidden}
+.show[data-status] .poster::after,.cin-film[data-status] .cin-poster::after{position:absolute;z-index:2;top:26px;right:-50px;width:190px;padding:8px 0;transform:rotate(45deg);text-align:center;font-family:'Commissioner',system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.14em;line-height:1;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none}
+.show[data-status=now] .poster::after,.cin-film[data-status=now] .cin-poster::after{content:"ΠΑΙΖΕΙ ΤΩΡΑ";background:#1f9d55}
+.show[data-status=upcoming] .poster::after,.cin-film[data-status=upcoming] .cin-poster::after{content:"ΕΡΧΕΤΑΙ";background:#2563eb}
+.show[data-status=past] .poster::after{content:"ΟΛΟΚΛΗΡΩΘΗΚΕ";background:#c0262d}
+.cin-film[data-status=past] .cin-poster::after{content:"ΠΡΟΒΛΗΘΗΚΕ";background:#c0262d}
+html[lang=en] .show[data-status=now] .poster::after{content:"NOW PLAYING"}
+html[lang=en] .show[data-status=upcoming] .poster::after{content:"COMING SOON"}
+html[lang=en] .show[data-status=past] .poster::after{content:"ENDED"}

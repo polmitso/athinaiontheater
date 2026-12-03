@@ -9,6 +9,14 @@ const isPast = shown && past.includes(shown);
 const label = (s) => monthLabel(s.month);
 // Screenings «Πέμπτη 3 Δεκεμβρίου 20:30»; past ones of the current programme are dimmed.
 const whenLines = (f) => screenings(f);
+// Ribbon: «Παίζει τώρα» (started, or a screening today, with more to come) · «Έρχεται» · «Προβλήθηκε».
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens' }).format(new Date());
+function filmStatus(when) {
+  const days = when.map((w) => w.date.slice(0, 10)).filter(Boolean);
+  if (!days.length) return '';
+  if (days.every((d) => d < today)) return 'past';
+  return days.some((d) => d <= today) ? 'now' : 'upcoming';
+}
 // Month tabs across the top: the last 3 past programmes, this month and the coming ones, in calendar order.
 const tabs = [...past.slice(0, 3), current, ...all.filter((s) => s.month > (current?.month || next?.month || '') || s === next)]
   .filter((s, i, a) => s && a.indexOf(s) === i)
@@ -42,8 +50,9 @@ const thisYear = (current || next)?.month.slice(0, 4);
             const tk = !isPast && ticketUrl(f);
             const tr = youtubeEmbed(f.trailer_url);
             const when = whenLines(f);
+            const fstatus = filmStatus(when);
             return (
-              <article class="cin-film">
+              <article class="cin-film" data-status={fstatus}>
                 <a class="cin-poster" href={'/sinema/' + f.slug} aria-label={f.title}>
                   {f.poster ? <img src={f.poster + '?thumb=600x0'} alt={f.title} loading="lazy" /> : <span>{f.title}</span>}
                 </a>

@@ -30,5 +30,5 @@ const mail='mailto:athinaiontheater@gmail.com?subject='+encodeURIComponent(T.sub
     <ol class="schoolSteps">{T.steps.map(([h,d],i)=><li><span class="stepN">{i+1}</span><div><h3>{h}</h3><p>{d}</p></div></li>)}</ol>
     <div class="schoolActions"><a class="btnPrimary" href={mail}>{T.write}</a><p>{T.call} <a href="tel:+306985603020">+30 6985 603020</a></p></div>
   </section>
-  {productions.length>0&&<section class="schoolsNow"><h2>{T.now}</h2><div class="shows">{productions.slice(0,6).map(p=><a class="show" href={T.detail+p.slug}><div class="poster">{p.poster?<img src={p.poster} alt={p.title} loading="lazy"/>:<span>ΑΘΗΝΑΙΟΝ</span>}</div><h3>{p.title}</h3>{p.presentations[0]?.start&&<span class="showWhen">{T.from} {formatDate(p.presentations[0].start)}</span>}</a>)}</div></section>}
+  {productions.length>0&&<section class="schoolsNow"><h2>{T.now}</h2><div class="shows">{productions.slice(0,6).map(p=><a class="show" data-status={p.displayStatus} href={T.detail+p.slug}><div class="poster">{p.poster?<img src={p.poster} alt={p.title} loading="lazy"/>:<span>ΑΘΗΝΑΙΟΝ</span>}</div><h3>{p.title}</h3>{p.presentations[0]?.start&&<span class="showWhen">{T.from} {formatDate(p.presentations[0].start)}</span>}</a>)}</div></section>}
 </main>

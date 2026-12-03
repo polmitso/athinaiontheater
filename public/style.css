@@ -426,3 +426,18 @@ section.cin-head{padding-top:clamp(40px,7vw,90px);padding-bottom:clamp(40px,6vw,
 /* Σινεμά: the programme text at half width on desktop (12/2026, Παύλος) */
 .cin-lead{max-width:50%}
 @media(max-width:900px){.cin-lead{max-width:none}}
+/* Σινεμά v3 (03/12, Παύλος): no background photo, big month tabs on top, text full width, big posters 3 per row */
+.cin-months{display:flex;flex-wrap:wrap;gap:4px 34px;padding-top:clamp(28px,4vw,52px);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.cin-month{font-family:'GFS Didot',Georgia,serif;font-size:clamp(30px,4.4vw,60px);line-height:1.1;letter-spacing:.04em;color:#5a5a5a;padding-bottom:10px;border-bottom:3px solid transparent;margin-bottom:-1px;transition:color .2s}
+.cin-month small{font-family:'Commissioner',system-ui,sans-serif;font-size:13px;letter-spacing:.1em;margin-left:8px;vertical-align:super}
+.cin-month:hover{color:#bdbdbd}
+.cin-month.on{color:#fff;border-bottom-color:var(--brass)}
+.cin-month.past{font-size:clamp(20px,2.4vw,30px);align-self:flex-end}
+.cin-head{border-bottom:0}
+.cin-head-in{padding-top:clamp(20px,2.4vw,32px);padding-bottom:0}
+.cin-lead,.cin-lead.richText{max-width:none}
+.cin-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px) clamp(20px,2.6vw,40px);padding-top:clamp(24px,3vw,40px)}
+.cin-film h3{font-size:clamp(22px,1.9vw,28px)}
+.cin-when{font-size:15px}
+@media(max-width:900px){.cin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.cin-grid{grid-template-columns:1fr}.cin-months{gap:2px 20px}}

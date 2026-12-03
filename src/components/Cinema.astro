@@ -9,7 +9,11 @@ const isPast = shown && past.includes(shown);
 const label = (s) => monthLabel(s.month);
 // Screenings «Πέμπτη 3 Δεκεμβρίου 20:30»; past ones of the current programme are dimmed.
 const whenLines = (f) => screenings(f);
-const others = [next, ...past].filter((s) => s && s !== shown);
+// Month tabs across the top: the last 3 past programmes, this month and the coming ones, in calendar order.
+const tabs = [...past.slice(0, 3), current, ...all.filter((s) => s.month > (current?.month || next?.month || '') || s === next)]
+  .filter((s, i, a) => s && a.indexOf(s) === i)
+  .sort((a, b) => a.month.localeCompare(b.month));
+const thisYear = (current || next)?.month.slice(0, 4);
 ---
 <main class="cin">
   {!shown && (
@@ -17,10 +21,15 @@ const others = [next, ...past].filter((s) => s && s !== shown);
   )}
   {shown && (
     <>
-      <header class:list={['cin-head', { 'has-img': shown.image }]}>
-        {shown.image && <img class="cin-head-img" src={shown.image + '?thumb=1920x0'} alt="" />}
+      <nav class="shell cin-months" aria-label="Μήνες">
+        {tabs.map((s) => {
+          const [name, year] = label(s).split(' ');
+          return <a href={s === current ? '/sinema' : '/sinema?a=' + s.id} class:list={['cin-month', { on: s === shown, past: past.includes(s) }]} aria-current={s === shown ? 'page' : undefined}>{name}{year !== thisYear && <small>{year}</small>}</a>;
+        })}
+      </nav>
+      <header class="cin-head">
         <div class="shell cin-head-in">
-          <p class="cin-eye">ΣΙΝΕΜΑ · {label(shown)}{shown !== current && (isPast ? ' · ΟΛΟΚΛΗΡΩΘΗΚΕ' : ' · ΕΡΧΕΤΑΙ')}</p>
+          <p class="cin-eye">ΣΙΝΕΜΑ{shown !== current && (isPast ? ' · ΟΛΟΚΛΗΡΩΘΗΚΕ' : ' · ΕΡΧΕΤΑΙ')}</p>
           <h1>{shown.title}</h1>
           {shown.text && <div class="cin-lead richText" set:html={shown.text} />}
           {shown.films.length > 0 && <p class="cin-meta">{shown.films.length} {shown.films.length === 1 ? 'ταινία' : 'ταινίες'}</p>}
@@ -52,22 +61,5 @@ const others = [next, ...past].filter((s) => s && s !== shown);
         </div>
       </section>
     </>
-  )}
-  {others.length > 0 && (
-    <section class="shell cin-more">
-      {next && next !== shown && (
-        <a class="cin-next" href={'/sinema?a=' + next.id}>
-          <div><p class="cin-eye">ΕΡΧΕΤΑΙ · {label(next)}</p><h2>{next.title}</h2></div>
-          {next.films.length > 0 && <div class="cin-mini">{next.films.slice(0, 4).map((f) => f.poster ? <img src={f.poster + '?thumb=120x0'} alt="" /> : <i></i>)}</div>}
-        </a>
-      )}
-      {past.filter((s) => s !== shown).length > 0 && (
-        <div class="cin-archive">
-          <h5>ΠΡΟΗΓΟΥΜΕΝΑ ΑΦΙΕΡΩΜΑΤΑ</h5>
-          {past.filter((s) => s !== shown).map((s) => <a href={'/sinema?a=' + s.id}><span>{s.title}</span><span>{label(s)}{s.films.length > 0 && ` · ${s.films.length} ${s.films.length === 1 ? 'ταινία' : 'ταινίες'}`}</span></a>)}
-        </div>
-      )}
-      {shown !== current && current && <p><a class="lineLink" href="/sinema">← Το αφιέρωμα του μήνα</a></p>}
-    </section>
   )}
 </main>

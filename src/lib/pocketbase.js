@@ -198,12 +198,13 @@ export async function shows(lang = 'el', { films = 'exclude' } = {}) {
         };
       })
   );
-  // Order: priority from Work (higher first), then now → upcoming (soonest) → finished (latest first).
+  // Order: now → upcoming (soonest) → finished (latest first); inside each, priority from Work (higher first).
+  // Finished ones always go to the end, whatever their priority.
   const rank = { now: 0, upcoming: 1, past: 2 };
   const startOf = (p) => (p.upcoming_date ? String(p.upcoming_date).slice(0, 10) : p.presentations[0]?.start || '');
   return result.filter((p) => p.title).sort((a, b) =>
-    (Number(b.priority) || 0) - (Number(a.priority) || 0) ||
     (rank[a.displayStatus] ?? 0) - (rank[b.displayStatus] ?? 0) ||
+    (Number(b.priority) || 0) - (Number(a.priority) || 0) ||
     (a.displayStatus === 'past' ? startOf(b).localeCompare(startOf(a)) : startOf(a).localeCompare(startOf(b))));
 }
 

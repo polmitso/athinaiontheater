@@ -451,3 +451,7 @@ section.cin-head{padding-top:clamp(40px,7vw,90px);padding-bottom:clamp(40px,6vw,
 html[lang=en] .show[data-status=now] .poster::after{content:"NOW PLAYING"}
 html[lang=en] .show[data-status=upcoming] .poster::after{content:"COMING SOON"}
 html[lang=en] .show[data-status=past] .poster::after{content:"ENDED"}
+/* Home (04/12, Παύλος): hero 15% lower; Σινεμά section between Παραστάσεις and Οι σκηνές */
+.hero{height:clamp(408px,35.4vw,680px)}
+@media(max-width:650px){.hero{height:476px}}
+.homeCinemaSub{color:var(--muted);font-size:15px;margin:6px 0 0;letter-spacing:.02em}
